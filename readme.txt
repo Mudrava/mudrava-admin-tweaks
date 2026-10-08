@@ -1,8 +1,8 @@
 ﻿=== MUDRAVA Admin Tweaks ===
 Contributors: mudrava
-Tags: admin, admin-bar, branding, security, media, dashboard
+Tags: admin, admin-bar, branding, white-label, security, columns, dashboard, cleanup, media, tweaks
 Requires at least: 6.6
-Tested up to: 7.1.1
+Tested up to: 7.1.3
 Requires PHP: 8.2
 Stable tag: 1.1.3
 License: GPL-2.0-or-later
