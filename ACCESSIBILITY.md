@@ -10,8 +10,9 @@ media or embed handling) preserve the original document structure.
 
 ## What we implement
 
-- Settings fields are rendered through the WordPress Settings API with proper
-  `label_for` associations, so every toggle has a real programmatic label.
+- Every toggle, checkbox and text field is a native control wrapped in a real
+  `<label for>` / `<input id>` pair, so each has a programmatic label and a
+  larger click target.
 - The settings screen uses a tabbed interface with `role="tablist"`,
   `role="tab"`, `aria-selected` and `aria-label` attributes; the active panel
   is exposed via `role="tabpanel"`.
@@ -24,9 +25,9 @@ media or embed handling) preserve the original document structure.
 
 ## Known limitations
 
-- The custom tab widget implements arrow-key navigation within the tab list;
-  screen-reader support depends on the browser/AT combination. If you hit a
-  case where a toggle or tab is not announced correctly, please report it.
+- Tabs are plain links: keyboard users move between them with Tab rather than
+  arrow keys. If you rely on arrow-key tab navigation and this blocks you,
+  please report it and we will add the pattern.
 
 ## Feedback
 
