@@ -14,7 +14,7 @@
   <a href="https://wordpress.org/plugins/mudrava-admin-tweaks/"><img src="https://img.shields.io/wordpress/plugin/v/mudrava-admin-tweaks" alt="WordPress plugin version"></a>
   <a href="https://wordpress.org/plugins/mudrava-admin-tweaks/"><img src="https://img.shields.io/wordpress/plugin/dt/mudrava-admin-tweaks" alt="WordPress plugin downloads"></a>
   <a href="https://wordpress.org/plugins/mudrava-admin-tweaks/"><img src="https://img.shields.io/badge/WordPress-6.6%2B-blue?logo=wordpress&logoColor=white" alt="WordPress 6.6+"></a>
-  <img src="https://img.shields.io/badge/Tested%20up%20to-WordPress%207.1.1-21759B?logo=wordpress&logoColor=white" alt="Tested up to WordPress 7.1.1">
+  <img src="https://img.shields.io/badge/Tested%20up%20to-WordPress%207.1.3-21759B?logo=wordpress&logoColor=white" alt="Tested up to WordPress 7.1.3">
   <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.2+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv2-green" alt="GPL-2.0-or-later"></a>
   <a href="https://mudrava.com/en/"><img src="https://img.shields.io/badge/by-MUDRAVA-021D69" alt="MUDRAVA"></a>
@@ -97,7 +97,7 @@ Small admin fixes usually mean installing another micro-plugin - for one column,
 ## Requirements
 
 - WordPress 6.6+
-- Tested up to WordPress 7.1.1
+- Tested up to WordPress 7.1.3
 - PHP 8.2+
 
 ## Installation
@@ -137,6 +137,32 @@ find . -name '*.php' -exec php -l {} \;
 - All AJAX endpoints: nonce + `manage_options` capability checks.
 - All stored input sanitized (`esc_url_raw`, `wp_kses_post`, allow-lists); all output escaped.
 - Sensitive toggles (username edit, force logout) are admin-only and server-side enforced.
+
+## FAQ
+
+**Does it slow down my site?**
+No. Every tweak is off until you enable it, and a disabled tweak registers zero
+hooks. With nothing enabled the plugin loads one small file and exits.
+
+**Will it conflict with my page builder or WooCommerce?**
+Tweaks are scoped to the admin area and to specific screens. Each one is an
+independent switch, so if something behaves differently you can turn off the
+single tweak responsible instead of deactivating the whole plugin.
+
+**Is it multisite compatible?**
+Settings are per-site. Network-wide activation is supported; each site keeps
+its own toggles.
+
+**What happens on uninstall?**
+`uninstall.php` deletes every option the plugin created. No leftovers.
+
+## Community
+
+- [Contributing guide](CONTRIBUTING.md) - how tweaks are built and tested
+- [Security policy](SECURITY.md) - private vulnerability reports
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Accessibility statement](ACCESSIBILITY.md)
+- [Support options](SUPPORT.md)
 
 ## License
 
