@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-11-02
+
+### Changed
+- Verified compatibility metadata for WordPress 7.1.4: activation, all admin screens (dashboard, list tables,
+  editor, plugin settings page, AJAX endpoints) and frontend output smoke-tested on PHP 8.5. No functional changes.
+
+### Fixed
+- The `MUDRAVA_MT_VERSION` constant now matches the release version; it no longer trails the plugin header.
+
 ## [1.1.3] - 2026-09-18
 
 ### Changed

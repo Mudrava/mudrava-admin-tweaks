@@ -2,9 +2,9 @@
 Contributors: mudrava
 Tags: admin, branding, columns, security, tweaks
 Requires at least: 6.6
-Tested up to: 7.1.3
+Tested up to: 7.1.4
 Requires PHP: 8.2
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,10 @@ This plugin does not send data to MUDRAVA servers.
 
 If the plugin performs external requests as part of its core feature set, those requests are initiated by site administrators through plugin actions and are described in this readme.
 == Changelog ==
+
+= 1.1.4 =
+* Tested: verified full compatibility with WordPress 7.1.4 - activation, all admin screens (dashboard, lists, editor, plugin pages, AJAX endpoints) and frontend output smoke-tested on PHP 8.5. No functional changes.
+* Fixed: the `MUDRAVA_MT_VERSION` constant now matches the release version.
 
 = 1.1.3 =
 * Tested: verified full compatibility with WordPress 7.1.1 - activation, all admin screens and AJAX endpoints smoke-tested on PHP 8.5. No functional changes.
