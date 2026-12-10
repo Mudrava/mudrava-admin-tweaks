@@ -3,7 +3,7 @@
  * Plugin Name:       MUDRAVA Admin Tweaks
  * Plugin URI:        https://wordpress.org/plugins/mudrava-admin-tweaks/
  * Description:       A collection of handy admin-area tweaks: branding, columns, media, security, notifications and cleanup.
- * Version:           1.1.4
+ * Version:           1.1.5
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            MUDRAVA
@@ -34,7 +34,7 @@ if ( defined( 'MUDRAVA_MT_VERSION' ) ) {
 /*
  * Define standalone constants used by Core classes and assets.
  */
-define( 'MUDRAVA_MT_VERSION',  '1.1.4' );
+define( 'MUDRAVA_MT_VERSION',  '1.1.5' );
 define( 'MUDRAVA_MT_FILE',     __FILE__ );
 define( 'MUDRAVA_MT_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'MUDRAVA_MT_URL',      plugin_dir_url( __FILE__ ) );

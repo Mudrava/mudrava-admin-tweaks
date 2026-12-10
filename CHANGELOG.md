@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.5] - 2026-12-10
+
+### Changed
+- Verified compatibility metadata for WordPress 7.2: activation, all admin screens (dashboard, list tables,
+  editor, plugin settings page, AJAX endpoints) and frontend output, now exercised against a live site by a
+  new Docker integration stand and functional smoke suite on PHP 8.3 and PHP 8.5. No functional changes.
+
+### Added
+- A repeatable Docker integration stand and a differential functional smoke suite under `tests/`, so future
+  WordPress compatibility claims are verified against a running WordPress instead of by inspection.
+
 ## [1.1.4] - 2026-11-02
 
 ### Changed
