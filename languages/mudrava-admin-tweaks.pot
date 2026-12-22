@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: MUDRAVA Admin Tweaks 1.1.2\n"
+"Project-Id-Version: MUDRAVA Admin Tweaks 1.1.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mudrava-admin-tweaks/\n"
 "POT-Creation-Date: 2026-09-16 14:45+0000\n"
 "MIME-Version: 1.0\n"
@@ -469,7 +469,7 @@ msgid "Rename file to post title"
 msgstr ""
 
 #: src/Modules/AdminTweaks/views/settings.php:254
-msgid "Rename uploaded files to an MD5 hash (e.g., a1b2c3d4.jpg) for security and privacy. Overrides \"Rename to post title\" if both are active."
+msgid "Rename uploaded files to a random hash (e.g., a1b2c3d4.jpg) for privacy. Overrides \"Rename to post title\" if both are active."
 msgstr ""
 
 #: src/Modules/AdminTweaks/views/settings.php:116
@@ -577,7 +577,7 @@ msgid "The admin bar \"Visit Site\" link will open the front-end in a new browse
 msgstr ""
 
 #: src/Modules/AdminTweaks/AdminTweaks.php:478
-msgid "This is a test email sent from %1\\$s.\\n\\nTimestamp: %2\\$s\\nSent by: MUDRAVA Admin Tweaks"
+msgid "This is a test email sent from %1$s.\n\nTimestamp: %2$s\nSent by: MUDRAVA Admin Tweaks"
 msgstr ""
 
 #: src/Modules/AdminTweaks/views/settings.php:431
@@ -614,4 +614,28 @@ msgstr ""
 
 #: src/Modules/AdminTweaks/AdminTweaks.php:474
 msgid "[%s] Test Email"
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/AjaxHooks.php:79
+msgid "Invalid request data."
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/AjaxHooks.php:99
+msgid "Settings could not be saved."
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/GeneralHooks.php:96
+msgid "You are not allowed to change this username."
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/GeneralHooks.php:103 src/Modules/AdminTweaks/Hooks/GeneralHooks.php:121
+msgid "Invalid username."
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/GeneralHooks.php:110
+msgid "Invalid user."
+msgstr ""
+
+#: src/Modules/AdminTweaks/Hooks/GeneralHooks.php:127
+msgid "Username already exists."
 msgstr ""

@@ -87,18 +87,27 @@ abstract class AbstractModule implements ModuleInterface {
 	 * @param array<string, mixed> $data     Variables to extract into the template scope.
 	 */
 	protected function renderView( string $template, array $data = [] ): string {
-		$file = $this->dir() . 'views/' . $template . '.php';
+		$file = $this->resolveView( $template );
 
-		if ( ! file_exists( $file ) ) {
+		if ( $file === null ) {
 			return '';
 		}
 
+		$bufferLevel = ob_get_level();
 		ob_start();
-		// phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Controlled template rendering.
-		extract( $data, EXTR_SKIP );
-		include $file;
 
-		return (string) ob_get_clean();
+		try {
+			// phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Controlled template rendering.
+			extract( $data, EXTR_SKIP );
+			include $file;
+
+			return (string) ob_get_clean();
+		} catch ( \Throwable $error ) {
+			while ( ob_get_level() > $bufferLevel ) {
+				ob_end_clean();
+			}
+			throw $error;
+		}
 	}
 
 	/**
@@ -108,15 +117,22 @@ abstract class AbstractModule implements ModuleInterface {
 	 * @param array<string, mixed> $data     Variables to extract into the template scope.
 	 */
 	protected function displayView( string $template, array $data = [] ): void {
-		$file = $this->dir() . 'views/' . $template . '.php';
+		echo $this->renderView( $template, $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template output is intentionally HTML.
+	}
 
-		if ( ! file_exists( $file ) ) {
-			return;
+	/**
+	 * Resolve a view inside the module views directory.
+	 *
+	 * Nested view names are supported, but traversal and absolute paths are not.
+	 */
+	private function resolveView( string $template ): ?string {
+		if ( ! preg_match( '#\A[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\z#', $template ) ) {
+			return null;
 		}
 
-		// phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- Controlled template rendering.
-		extract( $data, EXTR_SKIP );
-		include $file;
+		$file = $this->dir() . 'views/' . $template . '.php';
+
+		return is_readable( $file ) ? $file : null;
 	}
 
 	/**
@@ -179,13 +195,17 @@ abstract class AbstractModule implements ModuleInterface {
 	/**
 	 * Save all module options at once.
 	 *
-	 * Invalidates the instance cache after writing.
+	 * Updates the instance cache only after a confirmed write.
 	 *
 	 * @param array<string, mixed> $options Options array.
 	 */
 	protected function saveOptions( array $options ): void {
-		update_option( 'mudrava_mt_' . $this->id() . '_settings', $options, true );
-		$this->optionsCache = $options;
+		$optionName = 'mudrava_mt_' . $this->id() . '_settings';
+		$updated    = update_option( $optionName, $options, true );
+
+		if ( $updated || get_option( $optionName, [] ) === $options ) {
+			$this->optionsCache = $options;
+		}
 	}
 
 	/**
@@ -205,8 +225,15 @@ abstract class AbstractModule implements ModuleInterface {
 	 * @param string $action Full action identifier (NOT auto-prefixed).
 	 */
 	protected function verifyNonce( string $action ): bool {
-		$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		return (bool) wp_verify_nonce( $nonce, $action );
+		$nonce = $_REQUEST['_wpnonce'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		if ( ! is_scalar( $nonce ) ) {
+			return false;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( (string) $nonce ) );
+
+		return $nonce !== '' && (bool) wp_verify_nonce( $nonce, $action );
 	}
 
 	/* ------------------------------------------------------------------
@@ -217,11 +244,30 @@ abstract class AbstractModule implements ModuleInterface {
 	 * Get the URL to the module directory.
 	 */
 	protected function moduleUrl(): string {
-		$moduleDir = $this->dir();
-		$pluginDir = MUDRAVA_MT_DIR;
-		$relative  = str_replace( wp_normalize_path( $pluginDir ), '', wp_normalize_path( $moduleDir ) );
+		$ref = new \ReflectionClass( static::class );
 
-		return MUDRAVA_MT_URL . $relative;
+		return plugin_dir_url( (string) $ref->getFileName() );
+	}
+
+	/**
+	 * Get a cache version for a module asset without allowing path traversal.
+	 */
+	private function moduleAssetVersion( string $filename ): string {
+		$assetsDir = realpath( $this->dir() . 'assets' );
+
+		if ( $assetsDir === false ) {
+			return MUDRAVA_MT_VERSION;
+		}
+
+		$file = realpath( $assetsDir . '/' . $filename );
+
+		if ( $file === false || ! str_starts_with( $file, $assetsDir . DIRECTORY_SEPARATOR ) || ! is_readable( $file ) ) {
+			return MUDRAVA_MT_VERSION;
+		}
+
+		$mtime = @filemtime( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The file can disappear during a request.
+
+		return $mtime !== false ? (string) $mtime : MUDRAVA_MT_VERSION;
 	}
 
 	/**
@@ -251,20 +297,11 @@ abstract class AbstractModule implements ModuleInterface {
 	 * @param array<string> $deps     Dependency handles.
 	 */
 	protected function enqueueStyle( string $handle, string $filename, array $deps = [] ): void {
-		$relative = ltrim(
-			str_replace(
-				wp_normalize_path( MUDRAVA_MT_DIR ),
-				'',
-				wp_normalize_path( $this->dir() )
-			),
-			'/'
-		);
-
 		wp_enqueue_style(
 			'mudrava-mt-' . $handle,
 			$this->moduleUrl() . 'assets/' . $filename,
 			$deps,
-			$this->assetVersion( $relative . '/assets/' . $filename ),
+			$this->moduleAssetVersion( $filename ),
 		);
 	}
 
@@ -279,20 +316,11 @@ abstract class AbstractModule implements ModuleInterface {
 	 * @param bool          $inFooter Whether to load in footer.
 	 */
 	protected function enqueueScript( string $handle, string $filename, array $deps = [], bool $inFooter = true ): void {
-		$relative = ltrim(
-			str_replace(
-				wp_normalize_path( MUDRAVA_MT_DIR ),
-				'',
-				wp_normalize_path( $this->dir() )
-			),
-			'/'
-		);
-
 		wp_enqueue_script(
 			'mudrava-mt-' . $handle,
 			$this->moduleUrl() . 'assets/' . $filename,
 			$deps,
-			$this->assetVersion( $relative . '/assets/' . $filename ),
+			$this->moduleAssetVersion( $filename ),
 			$inFooter,
 		);
 	}

@@ -12,6 +12,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 COMPOSE=(docker compose -f tests/docker-compose.stand.yml)
+
+if [ "${MT_CLEAN:-0}" = "1" ]; then
+	"${COMPOSE[@]}" down -v
+fi
+
 SITE="${MT_SITE:-http://127.0.0.1:8493}"
 ADMIN_USER=admin
 ADMIN_PASS=mt-stand-local
@@ -62,7 +67,7 @@ HT
 "${COMPOSE[@]}" exec -T wp chown www-data:www-data /var/www/html/.htaccess
 
 echo "==> plugin"
-wp plugin activate mudrava-admin-tweaks || true
+wp plugin activate mudrava-admin-tweaks
 wp plugin list --fields=name,status,version
 
 echo "==> demo content"

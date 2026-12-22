@@ -143,6 +143,8 @@
 
 .mdkit-tabs {
 	display: flex;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 	gap: 0;
 	border-bottom: 1px solid var(--mdkit-color-border);
 	margin-top: var(--mdkit-spacing-md);
@@ -150,6 +152,7 @@
 
 .mdkit-tabs__item {
 	display: inline-flex;
+	flex-shrink: 0;
 	align-items: center;
 	padding: 10px 16px;
 	font-size: var(--mdkit-font-size);
@@ -1078,11 +1081,16 @@ mark.mdkit-hl {
 	margin-bottom: 0;
 }
 
-.mdkit-toggle__input {
+.mdkit-toggle .mdkit-toggle__input {
 	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+	width: 40px;
+	height: 22px;
+	margin: 0;
 	opacity: 0;
-	width: 0;
-	height: 0;
+	cursor: pointer;
 }
 
 .mdkit-toggle__slider {
@@ -1204,17 +1212,23 @@ mark.mdkit-hl {
 
 /* Checkbox */
 .mdkit-checkbox {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: var(--mdkit-spacing-sm);
 	cursor: pointer;
 }
 
-.mdkit-checkbox__input {
+.mdkit-checkbox .mdkit-checkbox__input {
 	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+	width: 18px;
+	height: 18px;
+	margin: 0;
 	opacity: 0;
-	width: 0;
-	height: 0;
+	cursor: pointer;
 }
 
 .mdkit-checkbox__mark {
@@ -1649,6 +1663,16 @@ mark.mdkit-hl {
 		max-width: 100%;
 	}
 
+	.mdkit-data-table__search {
+		width: 100%;
+		margin-left: 0;
+	}
+
+	.mdkit-data-table__search-input {
+		width: 100%;
+		min-width: 0;
+	}
+
 	.mdkit-stats-row {
 		grid-template-columns: repeat(2, 1fr);
 	}
@@ -1945,6 +1969,7 @@ mark.mdkit-hl {
 .mdkit-data-table__pages {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 4px;
 }
 
@@ -2423,6 +2448,11 @@ mark.mdkit-hl {
 		flex-direction: column;
 		text-align: center;
 		gap: var(--mdkit-spacing-sm);
+	}
+
+	.mdkit-footer__info {
+		flex-wrap: wrap;
+		justify-content: center;
 	}
 }
 

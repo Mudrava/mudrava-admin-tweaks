@@ -40,7 +40,7 @@ $mdkit_at_feat_img_types = (array) ( $mdkit_at_o['featured_image_post_types'] ??
 <div class="mdkit-tab-panels">
 
 <!-- ==================== GENERAL ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-general">
+<div class="mdkit-tab-panel" id="mdkit-panel-general" role="tabpanel" aria-labelledby="mdkit-tab-general" tabindex="0">
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -98,7 +98,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== BRANDING ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-branding" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-branding" role="tabpanel" aria-labelledby="mdkit-tab-branding" tabindex="0" hidden>
 <?php
 $mdkit_at_footer_logo_id  = (int) ( $mdkit_at_o['footer_logo_id'] ?? 0 );
 $mdkit_at_footer_logo_url = $mdkit_at_footer_logo_id > 0 ? wp_get_attachment_image_url( $mdkit_at_footer_logo_id, 'thumbnail' ) : '';
@@ -174,7 +174,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== COLUMNS ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-columns" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-columns" role="tabpanel" aria-labelledby="mdkit-tab-columns" tabindex="0" hidden>
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -220,7 +220,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== MEDIA ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-media" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-media" role="tabpanel" aria-labelledby="mdkit-tab-media" tabindex="0" hidden>
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -249,9 +249,9 @@ echo wp_kses(
 echo wp_kses(
 	AdminUI::card(
 		__( 'File Naming', 'mudrava-admin-tweaks' ),
-		'<div class="mdkit-at-item" data-keywords="randomize filename hash md5 upload security privacy rename">'
+		'<div class="mdkit-at-item" data-keywords="randomize filename hash upload privacy rename">'
 			. AdminUI::toggle( 'randomize_upload_filenames', (bool) $mdkit_at_o['randomize_upload_filenames'], __( 'Randomize upload filenames', 'mudrava-admin-tweaks' ) )
-			. '<p class="mdkit-at-item__desc">' . esc_html__( 'Rename uploaded files to an MD5 hash (e.g., a1b2c3d4.jpg) for security and privacy. Overrides "Rename to post title" if both are active.', 'mudrava-admin-tweaks' ) . '</p>'
+			. '<p class="mdkit-at-item__desc">' . esc_html__( 'Rename uploaded files to a random hash (e.g., a1b2c3d4.jpg) for privacy. Overrides "Rename to post title" if both are active.', 'mudrava-admin-tweaks' ) . '</p>'
 		. '</div>'
 		. '<div class="mdkit-at-item" data-keywords="rename file post title slug seo upload">'
 			. AdminUI::toggle( 'rename_file_to_post_title', (bool) $mdkit_at_o['rename_file_to_post_title'], __( 'Rename file to post title', 'mudrava-admin-tweaks' ) )
@@ -280,7 +280,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== SECURITY ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-security" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-security" role="tabpanel" aria-labelledby="mdkit-tab-security" tabindex="0" hidden>
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -344,7 +344,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== NOTIFICATIONS ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-notifications" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-notifications" role="tabpanel" aria-labelledby="mdkit-tab-notifications" tabindex="0" hidden>
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -408,7 +408,7 @@ echo wp_kses(
 </div>
 
 <!-- ==================== CLEANUP ==================== -->
-<div class="mdkit-tab-panel" id="mdkit-panel-cleanup" hidden>
+<div class="mdkit-tab-panel" id="mdkit-panel-cleanup" role="tabpanel" aria-labelledby="mdkit-tab-cleanup" tabindex="0" hidden>
 <?php
 echo wp_kses(
 	AdminUI::card(
@@ -420,7 +420,7 @@ echo wp_kses(
 				'number',
 				__( 'Limit post revisions', 'mudrava-admin-tweaks' ),
 				__( 'Maximum number of revisions to keep per post. Set 0 to disable revisions, -1 for unlimited (WordPress default).', 'mudrava-admin-tweaks' ),
-				[ 'min' => '-1', 'max' => '100', 'step' => '1' ]
+				[ 'min' => '-1', 'step' => '1' ]
 			)
 		. '</div>'
 		. '<div class="mdkit-at-item" data-keywords="trash auto delete days empty clean purge">'
@@ -489,7 +489,7 @@ echo wp_kses(
 		'<div class="mdkit-at-item" data-keywords="force logout users sessions destroy invalidate security hack breach">'
 			. '<p class="mdkit-at-item__desc">' . esc_html__( 'Immediately log out all other users. Useful after a security incident, compromised credentials, or a bulk password change. Your own session is preserved.', 'mudrava-admin-tweaks' ) . '</p>'
 			. '<div class="mdkit-at-inline-stack">'
-			. AdminUI::button( __( 'Force Logout All Users', 'mudrava-admin-tweaks' ), 'danger', [ 'type' => 'button', 'id' => 'mdkit-at-force-logout' ], 'log-out' )
+			. AdminUI::button( __( 'Force Logout All Users', 'mudrava-admin-tweaks' ), 'danger', [ 'type' => 'button', 'id' => 'mdkit-at-force-logout', 'data-mdkit-confirm' => 'force-logout' ], 'log-out' )
 			. '</div>'
 		. '</div>',
 		'log-out',
@@ -507,6 +507,17 @@ echo wp_kses(
 <div id="mdkit-at-no-results" class="mdkit-at-no-results" hidden>
 	<?php echo esc_html__( 'No settings match your search.', 'mudrava-admin-tweaks' ); ?>
 </div>
+<?php
+echo wp_kses(
+	AdminUI::confirmDialog(
+		'force-logout',
+		__( 'Force logout all other users? They will need to log in again.', 'mudrava-admin-tweaks' ),
+		__( 'Force Logout All Users', 'mudrava-admin-tweaks' ),
+		'danger'
+	),
+	$mdkit_at_allowed_html
+);
+?>
 <?php
 })(
 	is_array( $mudrava_admin_tweaks_options ?? null ) ? $mudrava_admin_tweaks_options : [],

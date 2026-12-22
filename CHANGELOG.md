@@ -3,6 +3,28 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.6] - 2026-12-22
+
+### Fixed
+
+1. Corrected admin and user email confirmation timing and prevented confirmation mail in enabled mode.
+2. Replaced direct username SQL with a validated core user update lifecycle.
+3. Preserved other plugins footer output when hiding the WordPress version.
+4. Aligned trash cleanup with core status and metadata semantics.
+5. Hardened AJAX input validation, persistence errors, capability checks and session batching.
+6. Fixed branding fallbacks for invalid attachment IDs and preserved safe redirect behavior.
+
+### Changed
+
+1. Split the module into focused domain traits while preserving public methods and option keys.
+2. Improved tab, form, data table and confirmation dialog accessibility.
+3. Switched random upload names to cryptographic random bytes with a safe fallback.
+
+### Added
+
+1. Added isolated integration, HTTP AJAX and expanded Docker smoke suites.
+2. Added multisite network activation and uninstall verification.
+
 ## [1.1.5] - 2026-12-10
 
 ### Changed

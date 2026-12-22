@@ -2,17 +2,14 @@
 /**
  * Module auto-discovery.
  *
- * Discovers available modules by scanning the Modules directory
- * at runtime. Each module subdirectory must follow the convention:
+ * Discovers available modules by scanning the Modules directory at runtime.
+ * Each module subdirectory must follow the convention:
  *
  *   src/Modules/{DirName}/{DirName}.php
  *
- * where the main class implements ModuleInterface. Module availability
- * is determined solely by folder presence - NO hardcoded references.
- *
- * Discovery reads static manifest() metadata from each module class
- * WITHOUT instantiation. No hooks are registered until boot() is
- * called on enabled modules.
+ * where the main class implements ModuleInterface. Discovery reads static
+ * manifest() metadata without instantiation. Hooks are registered only by
+ * boot() on enabled modules.
  *
  * @package Mudrava\AdminTweaks\Core
  */
@@ -25,18 +22,14 @@ final class ModuleManifest {
 
 	private const NAMESPACE_PREFIX = 'Mudrava\\AdminTweaks\\Modules\\';
 
-	/**
-	 * Per-request cache of discovered modules.
-	 *
-	 * @var array<string, array{class: class-string<ModuleInterface>, name: string, description: string, icon: string, category: string, requires: list<string>}>|null
-	 */
+	/** @var array<string, array<string, mixed>>|null */
 	private static ?array $cache = null;
+
+	/** @var list<array{class: string, message: string}> */
+	private static array $errors = [];
 
 	/**
 	 * Return metadata for all available modules.
-	 *
-	 * Scans src/Modules/ for subdirectories matching the convention.
-	 * Results are cached for the duration of the request.
 	 *
 	 * @return array<string, array{class: class-string<ModuleInterface>, name: string, description: string, icon: string, category: string, requires: list<string>}>
 	 */
@@ -46,6 +39,7 @@ final class ModuleManifest {
 		}
 
 		self::$cache = [];
+		self::$errors = [];
 
 		$modulesDir = self::getModulesDir();
 
@@ -57,6 +51,10 @@ final class ModuleManifest {
 		$entries = @scandir( $modulesDir );
 
 		if ( $entries === false ) {
+			self::$errors[] = [
+				'class'   => '',
+				'message' => 'The modules directory could not be read.',
+			];
 			return self::$cache;
 		}
 
@@ -71,39 +69,33 @@ final class ModuleManifest {
 				continue;
 			}
 
-			// Convention: entry-point class file matches directory name.
 			$classFile = $dirPath . '/' . $entry . '.php';
 
-			if ( ! file_exists( $classFile ) ) {
+			if ( ! is_readable( $classFile ) ) {
 				continue;
 			}
 
-			// Derive PSR-4 fully-qualified class name.
 			$className = self::NAMESPACE_PREFIX . $entry . '\\' . $entry;
 
-			if ( ! class_exists( $className ) ) {
-				continue;
-			}
-
-			if ( ! is_subclass_of( $className, ModuleInterface::class ) ) {
-				continue;
-			}
-
 			try {
+				if ( ! class_exists( $className ) || ! is_subclass_of( $className, ModuleInterface::class ) ) {
+					continue;
+				}
+
 				/** @var class-string<ModuleInterface> $className */
 				$meta = $className::manifest();
+				$meta = self::normalizeManifest( $meta, $className );
 
-				self::$cache[ $meta['id'] ] = [
-					'class'       => $className,
-					'name'        => $meta['name'],
-					'description' => $meta['description'],
-					'icon'        => $meta['icon'],
-					'menu_icon'   => $meta['menu_icon'] ?? 'dashicons-admin-generic',
-					'category'    => $meta['category'],
-					'requires'    => $meta['requires'],
+				if ( $meta === null ) {
+					continue;
+				}
+
+				self::$cache[ $meta['id'] ] = [ 'class' => $className ] + $meta;
+			} catch ( \Throwable $error ) {
+				self::$errors[] = [
+					'class'   => $className,
+					'message' => $error->getMessage(),
 				];
-			} catch ( \Throwable $e ) {
-				// Skip broken modules - best effort discovery.
 			}
 		}
 
@@ -111,23 +103,98 @@ final class ModuleManifest {
 	}
 
 	/**
-	 * Reset the discovery cache.
+	 * Return discovery errors without throwing during a request.
 	 *
-	 * Useful after enabling/disabling modules or during tests.
+	 * @return list<array{class: string, message: string}>
+	 */
+	public static function errors(): array {
+		return self::$errors;
+	}
+
+	/**
+	 * Reset the discovery cache and error list.
 	 */
 	public static function reset(): void {
 		self::$cache = null;
+		self::$errors = [];
+	}
+
+	/**
+	 * Validate and normalize a module manifest.
+	 *
+	 * @param mixed $meta Manifest value.
+	 * @return array{id: string, name: string, description: string, icon: string, menu_icon: string, category: string, requires: list<string>}|null
+	 */
+	private static function normalizeManifest( mixed $meta, string $className ): ?array {
+		if ( ! is_array( $meta ) ) {
+			self::$errors[] = [
+				'class'   => $className,
+				'message' => 'Manifest must return an array.',
+			];
+			return null;
+		}
+
+		foreach ( [ 'id', 'name', 'description', 'icon', 'category' ] as $key ) {
+			if ( ! isset( $meta[ $key ] ) || ! is_string( $meta[ $key ] ) || $meta[ $key ] === '' ) {
+				self::$errors[] = [
+					'class'   => $className,
+					'message' => 'Manifest field ' . $key . ' must be a nonempty string.',
+				];
+				return null;
+			}
+		}
+
+		if ( ! preg_match( '/\A[a-z0-9_-]+\z/', $meta['id'] ) ) {
+			self::$errors[] = [
+				'class'   => $className,
+				'message' => 'Manifest id contains unsupported characters.',
+			];
+			return null;
+		}
+
+		$requires = $meta['requires'] ?? [];
+
+		if ( ! is_array( $requires ) ) {
+			self::$errors[] = [
+				'class'   => $className,
+				'message' => 'Manifest requires field must be an array.',
+			];
+			return null;
+		}
+
+		$normalizedRequires = [];
+		foreach ( $requires as $dependency ) {
+			if ( ! is_string( $dependency ) || $dependency === '' ) {
+				self::$errors[] = [
+					'class'   => $className,
+					'message' => 'Manifest dependencies must be nonempty strings.',
+				];
+				return null;
+			}
+			$normalizedRequires[] = $dependency;
+		}
+
+		$menuIcon = $meta['menu_icon'] ?? 'dashicons-admin-generic';
+
+		if ( ! is_string( $menuIcon ) || $menuIcon === '' ) {
+			$menuIcon = 'dashicons-admin-generic';
+		}
+
+		return [
+			'id'          => $meta['id'],
+			'name'        => $meta['name'],
+			'description' => $meta['description'],
+			'icon'        => $meta['icon'],
+			'menu_icon'   => $menuIcon,
+			'category'    => $meta['category'],
+			'requires'    => $normalizedRequires,
+		];
 	}
 
 	/**
 	 * Absolute path to the Modules directory.
-	 *
-	 * Derived from this file's location so it works independently
-	 * of plugin constants (e.g. when called from uninstall.php).
 	 */
 	private static function getModulesDir(): string {
-		// This file: src/Core/ModuleManifest.php
-		// Target:    src/Modules/
 		return dirname( __DIR__ ) . '/Modules';
 	}
 }

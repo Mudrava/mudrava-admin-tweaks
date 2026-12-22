@@ -26,7 +26,7 @@
 
 Small admin fixes usually mean installing another micro-plugin - for one column, one redirect, one logo swap. Ten of those later your site is slow, bloated and full of abandoned code.
 
-**MUDRAVA Admin Tweaks** bundles every one of those little fixes into a single, dependency-free plugin. Each tweak is an independent toggle: switch it on and it registers its hooks, leave it off and the plugin costs you literally nothing.
+**MUDRAVA Admin Tweaks** bundles every one of those little fixes into a single, dependency-free plugin. Each tweak is an independent toggle: enabled tweaks register their hooks, while disabled tweak hooks are not registered. The base admin page, assets and AJAX handlers remain available.
 
 | Micro-plugin zoo | MUDRAVA Admin Tweaks |
 |---|---|
@@ -114,12 +114,13 @@ No theme edits required. Every tweak is off until you enable it.
 ```
 mudrava-admin-tweaks.php   # standalone loader (autoloader, activation hooks, bootstrap)
 src/Core/                  # shared core: AbstractModule, AdminUI, Icons, Sanitize
-src/Modules/AdminTweaks/   # the module: settings, hooks, view, assets
+src/Modules/AdminTweaks/   # module orchestrator, settings view and assets
+src/Modules/AdminTweaks/Hooks/ # domain traits for settings, AJAX and tweak groups
 uninstall.php              # complete option cleanup
 tools/build-zip.sh         # wp.org release packaging
 ```
 
-The plugin is built around a `manifest()` contract in `AbstractModule`, so each tweak group registers its hooks only when its toggle is enabled - disabled tweaks never touch the request lifecycle.
+The plugin uses a `manifest()` contract in `AbstractModule` and domain traits for each tweak group. Enabled tweaks register their hooks only when their toggle is enabled. Disabled tweaks do not register tweak-specific hooks.
 
 ## Development
 
@@ -133,7 +134,7 @@ find . -name '*.php' -exec php -l {} \;
 
 ## Security & Privacy
 
-- No telemetry, no remote calls, no data ever leaves your site.
+- No telemetry or analytics collection. The test email action uses the configured WordPress mail transport and can make outbound SMTP requests. Other WordPress core features may make requests independently.
 - All AJAX endpoints: nonce + `manage_options` capability checks.
 - All stored input sanitized (`esc_url_raw`, `wp_kses_post`, allow-lists); all output escaped.
 - Sensitive toggles (username edit, force logout) are admin-only and server-side enforced.
@@ -141,8 +142,7 @@ find . -name '*.php' -exec php -l {} \;
 ## FAQ
 
 **Does it slow down my site?**
-No. Every tweak is off until you enable it, and a disabled tweak registers zero
-hooks. With nothing enabled the plugin loads one small file and exits.
+Every tweak is off by default. Disabled tweaks do not register tweak-specific hooks. The base plugin still loads its core classes, admin page, assets and AJAX handlers, so runtime cost depends on the enabled features and WordPress configuration.
 
 **Will it conflict with my page builder or WooCommerce?**
 Tweaks are scoped to the admin area and to specific screens. Each one is an

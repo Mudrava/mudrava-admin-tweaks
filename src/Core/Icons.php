@@ -87,6 +87,10 @@ final class Icons {
 		'hard-drive'      => '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
 		'upload'          => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
 		'archive'         => '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+		'monitor'         => '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+		'lock'            => '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+		'bell-off'        => '<path d="M8.7 3A6 6 0 0 1 18 8c0 2.2.8 4.2 2 5.8"/><path d="M17 17H4a2 2 0 0 1-1.7-3"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+		'edit'            => '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/>',
 	];
 
 	/**
@@ -99,6 +103,7 @@ final class Icons {
 	 * @return string SVG markup or empty string if the icon doesn't exist.
 	 */
 	public static function render( string $name, int $size = 20, string $class = '' ): string {
+		$size  = max( 1, $size );
 		$paths = self::$icons[ $name ] ?? null;
 
 		if ( $paths === null ) {
@@ -134,6 +139,7 @@ final class Icons {
 	 * Return a base64-encoded SVG for a specific icon name.
 	 *
 	 * Useful for registering standalone admin menu items with a custom icon.
+	 * Unknown names use the layers icon for backwards compatibility.
 	 *
 	 * @param string $name Lucide icon name (key from the $icons array).
 	 */

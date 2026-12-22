@@ -34,6 +34,9 @@ final class AdminUI {
 				'aria-label'    => true,
 				'data-tab'      => true,
 				'id'            => true,
+				'aria-controls' => true,
+				'aria-current'  => true,
+				'tabindex'      => true,
 			],
 			'button'   => [
 				'type'                => true,
@@ -42,6 +45,9 @@ final class AdminUI {
 				'data-tab'            => true,
 				'data-mdkit-confirm'  => true,
 				'aria-label'          => true,
+				'aria-expanded'       => true,
+				'aria-controls'       => true,
+				'disabled'            => true,
 			],
 			'div'      => [
 				'class'         => true,
@@ -49,15 +55,28 @@ final class AdminUI {
 				'hidden'        => true,
 				'role'          => true,
 				'aria-modal'    => true,
+				'aria-labelledby' => true,
+				'aria-live'     => true,
+				'aria-atomic'   => true,
 				'data-keywords' => true,
+				'data-mdkit-table' => true,
+				'data-action' => true,
+				'data-nonce' => true,
+				'data-per-page' => true,
+				'data-sort' => true,
+				'data-order' => true,
+				'tabindex'      => true,
 			],
 			'span'     => [
 				'class'       => true,
 				'id'          => true,
 				'aria-hidden' => true,
+				'aria-live'   => true,
+				'aria-atomic' => true,
 			],
 			'p'        => [
 				'class' => true,
+				'id'    => true,
 			],
 			'h1'       => [
 				'class' => true,
@@ -66,8 +85,9 @@ final class AdminUI {
 				'class' => true,
 			],
 			'nav'      => [
-				'class' => true,
-				'role'  => true,
+				'class'       => true,
+				'role'        => true,
+				'aria-label' => true,
 			],
 			'label'    => [
 				'class' => true,
@@ -85,17 +105,26 @@ final class AdminUI {
 				'step'         => true,
 				'placeholder'  => true,
 				'autocomplete' => true,
+				'disabled'     => true,
+				'readonly'     => true,
+				'required'     => true,
+				'aria-label'   => true,
+				'aria-describedby' => true,
+				'aria-invalid' => true,
 			],
 			'textarea' => [
-				'id'    => true,
-				'name'  => true,
-				'rows'  => true,
-				'class' => true,
+				'id'               => true,
+				'name'             => true,
+				'rows'             => true,
+				'class'            => true,
+				'aria-describedby' => true,
 			],
 			'select'   => [
-				'id'    => true,
-				'name'  => true,
-				'class' => true,
+				'id'               => true,
+				'name'             => true,
+				'class'            => true,
+				'aria-describedby' => true,
+				'data-filter'      => true,
 			],
 			'option'   => [
 				'value'    => true,
@@ -118,8 +147,12 @@ final class AdminUI {
 				'class' => true,
 			],
 			'th'       => [
-				'class' => true,
-				'scope' => true,
+				'class'         => true,
+				'scope'         => true,
+				'role'          => true,
+				'tabindex'      => true,
+				'aria-sort'     => true,
+				'data-sort-key' => true,
 			],
 			'td'       => [
 				'class'   => true,
@@ -241,7 +274,7 @@ final class AdminUI {
 
 		$html .= '<h1 class="mdkit-page-header__title">';
 		if ( $showBrandLogo ) {
-			$html .= '<a class="mdkit-page-header__brand" href="https://mudrava.com/en/" target="_blank" rel="noopener">';
+			$html .= '<a class="mdkit-page-header__brand" href="https://mudrava.com/en/" target="_blank" rel="noopener noreferrer" aria-label="MUDRAVA">';
 			$html .= '<svg class="mdkit-page-header__brand-logo" width="140" height="28" viewBox="0 0 497 100" fill="none" xmlns="http://www.w3.org/2000/svg">' .
 				'<path d="M497 100H0V0H497V100Z" fill="#021D69"/>' .
 				'<path d="M17.24 20.832V17.952H34.904L62.552 76.704L59.384 84H46.904L17.24 20.832ZM71.48 56.256H71.096L64.664 71.808L56.408 54.144L71.48 17.952H89.72V84H71.48V56.256ZM17.24 30.336L34.904 67.968V84H17.24V30.336Z" fill="white"/>' .
@@ -264,7 +297,7 @@ final class AdminUI {
 		}
 
 		if ( $tabs !== [] ) {
-			$html .= self::tabs( $tabs, $activeTab );
+			$html .= self::tabs( $tabs, $activeTab, $title );
 		}
 
 		$html .= '</div>';
@@ -290,14 +323,14 @@ final class AdminUI {
 
 		$html  = '<div class="mdkit-footer">';
 		$html .= '<div class="mdkit-footer__brand">';
-		$html .= '<a href="https://mudrava.com/en/" target="_blank" rel="noopener">' . $logo . '</a>';
+		$html .= '<a href="https://mudrava.com/en/" target="_blank" rel="noopener noreferrer">' . $logo . '</a>';
 		$html .= '</div>';
 		$html .= '<div class="mdkit-footer__info">';
 		$html .= '<span class="mdkit-footer__copy">&copy; ' . esc_html( $year ) . ' MUDRAVA. All rights reserved.</span>';
 		$html .= '<span class="mdkit-footer__sep">&middot;</span>';
-		$html .= '<a class="mdkit-footer__link" href="https://wordpress.org/plugins/mudrava-admin-tweaks/" target="_blank" rel="noopener">WordPress.org</a>';
+		$html .= '<a class="mdkit-footer__link" href="https://wordpress.org/plugins/mudrava-admin-tweaks/" target="_blank" rel="noopener noreferrer">WordPress.org</a>';
 		$html .= '<span class="mdkit-footer__sep">&middot;</span>';
-		$html .= '<a class="mdkit-footer__link" href="https://mudrava.com/en/" target="_blank" rel="noopener">mudrava.com</a>';
+		$html .= '<a class="mdkit-footer__link" href="https://mudrava.com/en/" target="_blank" rel="noopener noreferrer">mudrava.com</a>';
 		$html .= '<span class="mdkit-footer__sep">&middot;</span>';
 		$html .= '<a class="mdkit-footer__link" href="mailto:support@mudrava.com">support@mudrava.com</a>';
 		$html .= '</div>';
@@ -319,22 +352,37 @@ final class AdminUI {
 	 * Pair with `.mdkit-tab-panels` container holding `.mdkit-tab-panel` divs
 	 * whose IDs follow the pattern `mdkit-panel-{slug}`.
 	 *
-	 * @param array<string,string> $tabs      Slug => label.
-	 * @param string               $activeTab Active tab slug.
+	 * @param array<string,string> $tabs         Slug => label.
+	 * @param string               $activeTab    Active tab slug.
+	 * @param string               $tabListLabel Accessible tablist label.
 	 */
-	public static function tabs( array $tabs, string $activeTab = '' ): string {
-		$html = '<nav class="mdkit-tabs" role="tablist">';
+	public static function tabs( array $tabs, string $activeTab = '', string $tabListLabel = '' ): string {
+		if ( $activeTab !== '' && ! array_key_exists( $activeTab, $tabs ) ) {
+			$activeTab = '';
+		}
+
+		$html = '<nav class="mdkit-tabs" role="tablist"';
+		if ( $tabListLabel !== '' ) {
+			$html .= ' aria-label="' . esc_attr( $tabListLabel ) . '"';
+		}
+		$html .= '>';
 
 		$first = true;
 		foreach ( $tabs as $slug => $label ) {
+			$slug     = (string) $slug;
 			$isActive = $activeTab !== '' ? ( $slug === $activeTab ) : $first;
 			$class    = 'mdkit-tabs__item' . ( $isActive ? ' mdkit-tabs__item--active' : '' );
+			$panelId  = 'mdkit-panel-' . $slug;
+			$tabId    = 'mdkit-tab-' . $slug;
 
 			$html .= sprintf(
-				'<a href="#" class="%s" role="tab" aria-selected="%s" data-tab="%s">%s</a>',
+				'<a href="#%1$s" id="%2$s" class="%3$s" role="tab" aria-selected="%4$s" aria-controls="%1$s" data-tab="%5$s" tabindex="%6$s">%7$s</a>',
+				esc_attr( $panelId ),
+				esc_attr( $tabId ),
 				esc_attr( $class ),
 				$isActive ? 'true' : 'false',
 				esc_attr( $slug ),
+				$isActive ? '0' : '-1',
 				esc_html( $label ),
 			);
 
@@ -413,23 +461,19 @@ final class AdminUI {
 		array $attrs = [],
 		string $icon = '',
 	): string {
-		$class = 'mdkit-btn mdkit-btn--' . esc_attr( $type );
+		$class = 'mdkit-btn mdkit-btn--' . $type;
 
-		if ( isset( $attrs['class'] ) ) {
-			$class .= ' ' . esc_attr( $attrs['class'] );
-			unset( $attrs['class'] );
+		if ( isset( $attrs['class'] ) && is_scalar( $attrs['class'] ) ) {
+			$class .= ' ' . (string) $attrs['class'];
 		}
+		unset( $attrs['class'] );
 
-		$tag       = isset( $attrs['href'] ) ? 'a' : 'button';
-		$attrParts = [ 'class="' . $class . '"' ];
+		$tag = isset( $attrs['href'] ) && is_scalar( $attrs['href'] ) ? 'a' : 'button';
 
 		if ( $tag === 'button' && ! isset( $attrs['type'] ) ) {
-			$attrParts[] = 'type="button"';
+			$attrs['type'] = 'button';
 		}
-
-		foreach ( $attrs as $k => $v ) {
-			$attrParts[] = esc_attr( $k ) . '="' . esc_attr( $v ) . '"';
-		}
+		$attrs['class'] = $class;
 
 		$inner = '';
 		if ( $icon !== '' ) {
@@ -437,7 +481,7 @@ final class AdminUI {
 		}
 		$inner .= '<span class="mdkit-btn__label">' . esc_html( $label ) . '</span>';
 
-		return sprintf( '<%s %s>%s</%s>', $tag, implode( ' ', $attrParts ), $inner, $tag );
+		return sprintf( '<%s %s>%s</%s>', $tag, self::renderAttributes( $attrs ), $inner, $tag );
 	}
 
 	/* ------------------------------------------------------------------
@@ -482,32 +526,42 @@ final class AdminUI {
 		string $description = '',
 		array $attrs = [],
 	): string {
-		// Allow custom id via $attrs, otherwise generate a default.
-		$id = isset( $attrs['id'] ) ? esc_attr( $attrs['id'] ) : 'mdkit-input-' . esc_attr( $name );
+		$id = isset( $attrs['id'] ) && is_scalar( $attrs['id'] )
+			? (string) $attrs['id']
+			: 'mdkit-input-' . $name;
 		unset( $attrs['id'] );
+
+		$class = 'mdkit-input';
+		if ( isset( $attrs['class'] ) && is_scalar( $attrs['class'] ) ) {
+			$class .= ' ' . (string) $attrs['class'];
+		}
+		unset( $attrs['class'] );
+
+		$attributes = array_merge(
+			[
+				'type'  => $type,
+				'id'    => $id,
+				'name'  => $name,
+				'value' => $value,
+			],
+			$attrs,
+		);
+		$attributes['class'] = $class;
+		$descriptionId = 'mdkit-description-' . $id;
+		if ( $description !== '' && empty( $attributes['aria-describedby'] ) ) {
+			$attributes['aria-describedby'] = $descriptionId;
+		}
 
 		$html = '<div class="mdkit-field">';
 
 		if ( $label !== '' ) {
-			$html .= '<label class="mdkit-field__label" for="' . $id . '">' . esc_html( $label ) . '</label>';
+			$html .= '<label class="mdkit-field__label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
 		}
 
-		$attrParts = [
-			'type="' . esc_attr( $type ) . '"',
-			'id="' . $id . '"',
-			'name="' . esc_attr( $name ) . '"',
-			'value="' . esc_attr( $value ) . '"',
-			'class="mdkit-input"',
-		];
-
-		foreach ( $attrs as $k => $v ) {
-			$attrParts[] = esc_attr( $k ) . '="' . esc_attr( $v ) . '"';
-		}
-
-		$html .= '<input ' . implode( ' ', $attrParts ) . '>';
+		$html .= '<input ' . self::renderAttributes( $attributes ) . '>';
 
 		if ( $description !== '' ) {
-			$html .= '<p class="mdkit-field__desc">' . esc_html( $description ) . '</p>';
+			$html .= '<p class="mdkit-field__desc" id="' . esc_attr( $descriptionId ) . '">' . esc_html( $description ) . '</p>';
 		}
 
 		$html .= '</div>';
@@ -532,6 +586,8 @@ final class AdminUI {
 		string $description = '',
 	): string {
 		$id = 'mdkit-select-' . esc_attr( $name );
+		$descriptionId = 'mdkit-description-' . $id;
+		$describedBy = $description !== '' ? ' aria-describedby="' . esc_attr( $descriptionId ) . '"' : '';
 
 		$html = '<div class="mdkit-field">';
 
@@ -539,7 +595,7 @@ final class AdminUI {
 			$html .= '<label class="mdkit-field__label" for="' . $id . '">' . esc_html( $label ) . '</label>';
 		}
 
-		$html .= '<select id="' . $id . '" name="' . esc_attr( $name ) . '" class="mdkit-select">';
+		$html .= '<select id="' . $id . '" name="' . esc_attr( $name ) . '" class="mdkit-select"' . $describedBy . '>';
 
 		foreach ( $options as $val => $lbl ) {
 			$sel   = ( (string) $val === $selected ) ? ' selected' : '';
@@ -549,7 +605,7 @@ final class AdminUI {
 		$html .= '</select>';
 
 		if ( $description !== '' ) {
-			$html .= '<p class="mdkit-field__desc">' . esc_html( $description ) . '</p>';
+			$html .= '<p class="mdkit-field__desc" id="' . esc_attr( $descriptionId ) . '">' . esc_html( $description ) . '</p>';
 		}
 
 		$html .= '</div>';
@@ -562,11 +618,13 @@ final class AdminUI {
 	 */
 	public static function checkbox( string $name, bool $checked, string $label = '', string $description = '', string $value = '1' ): string {
 		$id = 'mdkit-cb-' . esc_attr( $name ) . '-' . esc_attr( $value );
+		$descriptionId = 'mdkit-description-' . $id;
+		$describedBy = $description !== '' ? ' aria-describedby="' . esc_attr( $descriptionId ) . '"' : '';
 
 		$html  = '<div class="mdkit-field mdkit-field--checkbox">';
 		$html .= '<label class="mdkit-checkbox" for="' . $id . '">';
 		$html .= '<input type="checkbox" id="' . $id . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"'
-				. ( $checked ? ' checked' : '' ) . ' class="mdkit-checkbox__input">';
+				. ( $checked ? ' checked' : '' ) . ' class="mdkit-checkbox__input"' . $describedBy . '>';
 		$html .= '<span class="mdkit-checkbox__mark"></span>';
 		if ( $label !== '' ) {
 			$html .= '<span class="mdkit-checkbox__label">' . esc_html( $label ) . '</span>';
@@ -574,7 +632,7 @@ final class AdminUI {
 		$html .= '</label>';
 
 		if ( $description !== '' ) {
-			$html .= '<p class="mdkit-field__desc">' . esc_html( $description ) . '</p>';
+			$html .= '<p class="mdkit-field__desc" id="' . esc_attr( $descriptionId ) . '">' . esc_html( $description ) . '</p>';
 		}
 
 		$html .= '</div>';
@@ -593,6 +651,8 @@ final class AdminUI {
 		int $rows = 5,
 	): string {
 		$id = 'mdkit-textarea-' . esc_attr( $name );
+		$descriptionId = 'mdkit-description-' . $id;
+		$describedBy = $description !== '' ? ' aria-describedby="' . esc_attr( $descriptionId ) . '"' : '';
 
 		$html = '<div class="mdkit-field">';
 
@@ -600,11 +660,11 @@ final class AdminUI {
 			$html .= '<label class="mdkit-field__label" for="' . $id . '">' . esc_html( $label ) . '</label>';
 		}
 
-		$html .= '<textarea id="' . $id . '" name="' . esc_attr( $name ) . '" rows="' . $rows . '" class="mdkit-textarea">'
+		$html .= '<textarea id="' . $id . '" name="' . esc_attr( $name ) . '" rows="' . $rows . '" class="mdkit-textarea"' . $describedBy . '>'
 				. esc_textarea( $value ) . '</textarea>';
 
 		if ( $description !== '' ) {
-			$html .= '<p class="mdkit-field__desc">' . esc_html( $description ) . '</p>';
+			$html .= '<p class="mdkit-field__desc" id="' . esc_attr( $descriptionId ) . '">' . esc_html( $description ) . '</p>';
 		}
 
 		$html .= '</div>';
@@ -756,11 +816,12 @@ final class AdminUI {
 			$confirmLabel = __( 'Confirm', 'mudrava-admin-tweaks' );
 		}
 
-		$html  = '<div class="mdkit-dialog" id="mdkit-dialog-' . esc_attr( $id ) . '" role="dialog" aria-modal="true" hidden>';
-		$html .= '<div class="mdkit-dialog__overlay"></div>';
-		$html .= '<div class="mdkit-dialog__panel">';
-		$html .= '<div class="mdkit-dialog__icon">' . Icons::render( $type === 'danger' ? 'alert-triangle' : 'info', 24 ) . '</div>';
-		$html .= '<p class="mdkit-dialog__message">' . esc_html( $message ) . '</p>';
+		$messageId = 'mdkit-dialog-message-' . esc_attr( $id );
+		$html      = '<div class="mdkit-dialog" id="mdkit-dialog-' . esc_attr( $id ) . '" role="dialog" aria-modal="true" aria-labelledby="' . $messageId . '" hidden>';
+		$html     .= '<div class="mdkit-dialog__overlay"></div>';
+		$html     .= '<div class="mdkit-dialog__panel" tabindex="-1">';
+		$html     .= '<div class="mdkit-dialog__icon">' . Icons::render( $type === 'danger' ? 'alert-triangle' : 'info', 24 ) . '</div>';
+		$html     .= '<p class="mdkit-dialog__message" id="' . $messageId . '">' . esc_html( $message ) . '</p>';
 		$html .= '<div class="mdkit-dialog__actions">';
 		$html .= self::button( __( 'Cancel', 'mudrava-admin-tweaks' ), 'secondary', [ 'class' => 'mdkit-dialog__cancel' ] );
 		$html .= self::button( $confirmLabel, $type, [ 'class' => 'mdkit-dialog__confirm' ] );
@@ -769,6 +830,32 @@ final class AdminUI {
 		$html .= '</div>';
 
 		return $html;
+	}
+
+	/**
+	 * Build escaped HTML attributes from a key value map.
+	 *
+	 * @param array<string, mixed> $attributes Attribute map.
+	 */
+	private static function renderAttributes( array $attributes ): string {
+		$parts = [];
+
+		foreach ( $attributes as $key => $value ) {
+			if ( ! is_string( $key ) || ( ! is_scalar( $value ) && ! $value instanceof \Stringable ) ) {
+				continue;
+			}
+
+			$keyLower = strtolower( $key );
+			if ( str_starts_with( $keyLower, 'on' ) ) {
+				continue;
+			}
+
+			$value    = (string) $value;
+			$escaped  = in_array( $keyLower, [ 'href', 'src', 'action' ], true ) ? esc_url( $value ) : esc_attr( $value );
+			$parts[] = esc_attr( $key ) . '="' . $escaped . '"';
+		}
+
+		return implode( ' ', $parts );
 	}
 
 	/* ------------------------------------------------------------------
@@ -796,17 +883,23 @@ final class AdminUI {
 	 * @return string
 	 */
 	public static function dataTable( string $id, array $columns, array $options = [] ): string {
-		$perPage   = $options['perPage'] ?? 20;
-		$sortable  = $options['sortable'] ?? [];
-		$defSort   = $options['defaultSort'] ?? '';
-		$defOrder  = $options['defaultOrder'] ?? 'asc';
-		$searchable = $options['searchable'] ?? true;
-		$filters   = $options['filters'] ?? [];
+		$perPage = isset( $options['perPage'] ) && is_numeric( $options['perPage'] ) ? max( 1, (int) $options['perPage'] ) : 20;
+		$sortable = isset( $options['sortable'] ) && is_array( $options['sortable'] )
+			? array_values( array_filter( $options['sortable'], 'is_string' ) )
+			: [];
+		$defSort = isset( $options['defaultSort'] ) && is_scalar( $options['defaultSort'] ) ? (string) $options['defaultSort'] : '';
+		$defOrder = isset( $options['defaultOrder'] ) && is_string( $options['defaultOrder'] ) && in_array( $options['defaultOrder'], [ 'asc', 'desc' ], true )
+			? $options['defaultOrder']
+			: 'asc';
+		$searchable = isset( $options['searchable'] ) ? (bool) $options['searchable'] : true;
+		$filters = isset( $options['filters'] ) && is_array( $options['filters'] ) ? $options['filters'] : [];
+		$ajaxAction = isset( $options['ajaxAction'] ) && is_scalar( $options['ajaxAction'] ) ? (string) $options['ajaxAction'] : '';
+		$nonce = isset( $options['nonce'] ) && is_scalar( $options['nonce'] ) ? (string) $options['nonce'] : '';
 
 		// Data attributes for JS controller.
 		$attrs  = ' data-mdkit-table="' . esc_attr( $id ) . '"';
-		$attrs .= ' data-action="' . esc_attr( $options['ajaxAction'] ?? '' ) . '"';
-		$attrs .= ' data-nonce="' . esc_attr( $options['nonce'] ?? '' ) . '"';
+		$attrs .= ' data-action="' . esc_attr( $ajaxAction ) . '"';
+		$attrs .= ' data-nonce="' . esc_attr( $nonce ) . '"';
 		$attrs .= ' data-per-page="' . (int) $perPage . '"';
 		$attrs .= ' data-sort="' . esc_attr( $defSort ) . '"';
 		$attrs .= ' data-order="' . esc_attr( $defOrder ) . '"';
@@ -818,7 +911,10 @@ final class AdminUI {
 
 		if ( ! empty( $filters ) ) {
 			foreach ( $filters as $filterKey => $filter ) {
-				$html .= '<select class="mdkit-data-table__filter" data-filter="' . esc_attr( $filterKey ) . '">';
+				if ( ! is_array( $filter ) || ! isset( $filter['options'] ) || ! is_array( $filter['options'] ) ) {
+					continue;
+				}
+				$html .= '<select class="mdkit-data-table__filter" data-filter="' . esc_attr( (string) $filterKey ) . '">';
 				foreach ( $filter['options'] as $value => $label ) {
 					$html .= '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 				}
@@ -828,7 +924,7 @@ final class AdminUI {
 
 		if ( $searchable ) {
 			$html .= '<div class="mdkit-data-table__search">';
-			$html .= '<input type="search" class="mdkit-data-table__search-input" placeholder="' . esc_attr__( 'Search…', 'mudrava-admin-tweaks' ) . '" />';
+			$html .= '<input type="search" class="mdkit-data-table__search-input" placeholder="' . esc_attr__( 'Search…', 'mudrava-admin-tweaks' ) . '" aria-label="' . esc_attr__( 'Search…', 'mudrava-admin-tweaks' ) . '" />';
 			$html .= '</div>';
 		}
 
@@ -843,14 +939,17 @@ final class AdminUI {
 		foreach ( $columns as $colKey => $colLabel ) {
 			$sortAttr = '';
 			$sortClass = '';
+			$sortA11y = '';
 			if ( in_array( $colKey, $sortable, true ) ) {
 				$sortAttr  = ' data-sort-key="' . esc_attr( $colKey ) . '"';
 				$sortClass = ' mdkit-data-table__th--sortable';
+				$sortA11y  = ' role="columnheader" tabindex="0" aria-sort="none"';
 				if ( $colKey === $defSort ) {
 					$sortClass .= ' mdkit-data-table__th--sorted mdkit-data-table__th--' . esc_attr( $defOrder );
+					$sortA11y  = ' role="columnheader" tabindex="0" aria-sort="' . ( 'asc' === $defOrder ? 'ascending' : 'descending' ) . '"';
 				}
 			}
-			$html .= '<th class="mdkit-data-table__th' . $sortClass . '"' . $sortAttr . '>';
+			$html .= '<th class="mdkit-data-table__th' . $sortClass . '"' . $sortAttr . $sortA11y . '>';
 			$html .= esc_html( $colLabel );
 			if ( $sortAttr !== '' ) {
 				$html .= '<span class="mdkit-data-table__sort-icon"></span>';
@@ -861,7 +960,7 @@ final class AdminUI {
 
 		// <tbody> - populated via AJAX
 		$html .= '<tbody class="mdkit-data-table__body">';
-		$html .= '<tr><td colspan="' . count( $columns ) . '" class="mdkit-data-table__loading">';
+		$html .= '<tr><td colspan="' . max( 1, count( $columns ) ) . '" class="mdkit-data-table__loading">';
 		$html .= self::preloader();
 		$html .= '</td></tr>';
 		$html .= '</tbody>';

@@ -13,9 +13,10 @@ Thanks for your interest in improving the plugin.
 
 ## How tweaks work
 
-Every tweak group implements a `manifest()` contract in `src/Core/AbstractModule`.
+Every tweak group uses a `manifest()` contract in `src/Core/AbstractModule`.
+Domain hook groups live in `src/Modules/AdminTweaks/Hooks/` as traits.
 A tweak registers its hooks only when its toggle is enabled; a disabled tweak
-never touches the request lifecycle. Keep that invariant: no side effects at
+does not register tweak-specific hooks. Keep that invariant: no side effects at
 construct time, no hooks registered behind a disabled switch.
 
 ## Development setup
@@ -28,6 +29,16 @@ find . -name '*.php' -not -path './node_modules/*' -exec php -l {} \;
 
 # build the wp.org-ready release zip
 ./tools/build-zip.sh
+```
+
+For the Docker integration stand, run the isolated integration, AJAX and smoke suites sequentially:
+
+```bash
+docker compose -f tests/docker-compose.stand.yml up -d
+bash tests/bootstrap-stand.sh
+bash tests/run-integration.sh
+bash tests/ajax-integration.sh
+bash tests/smoke.sh
 ```
 
 There is no build step for assets: CSS and JS are plain and served as-is.

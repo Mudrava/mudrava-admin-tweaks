@@ -14,47 +14,57 @@ namespace Mudrava\AdminTweaks\Core;
 final class Sanitize {
 
 	public static function text( mixed $value ): string {
-		return sanitize_text_field( (string) $value );
+		return sanitize_text_field( self::stringValue( $value ) );
 	}
 
 	public static function textarea( mixed $value ): string {
-		return sanitize_textarea_field( (string) $value );
+		return sanitize_textarea_field( self::stringValue( $value ) );
 	}
 
 	public static function email( mixed $value ): string {
-		return sanitize_email( (string) $value );
+		return sanitize_email( self::stringValue( $value ) );
 	}
 
 	public static function int( mixed $value ): int {
-		return absint( $value );
+		if ( ! is_scalar( $value ) && ! $value instanceof \Stringable ) {
+			return 0;
+		}
+
+		return absint( self::stringValue( $value ) );
 	}
 
 	public static function bool( mixed $value ): bool {
-		return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+		if ( ! is_scalar( $value ) && ! $value instanceof \Stringable ) {
+			return false;
+		}
+
+		return filter_var( self::stringValue( $value ), FILTER_VALIDATE_BOOLEAN );
 	}
 
 	public static function slug( mixed $value ): string {
-		return sanitize_title( (string) $value );
+		return sanitize_title( self::stringValue( $value ) );
 	}
 
 	public static function url( mixed $value ): string {
-		return esc_url_raw( (string) $value );
+		return esc_url_raw( self::stringValue( $value ) );
 	}
 
 	public static function html( mixed $value ): string {
-		return wp_kses_post( (string) $value );
+		return wp_kses_post( self::stringValue( $value ) );
 	}
 
 	public static function key( mixed $value ): string {
-		return sanitize_key( (string) $value );
+		return sanitize_key( self::stringValue( $value ) );
 	}
 
 	public static function fileName( mixed $value ): string {
-		return sanitize_file_name( (string) $value );
+		return sanitize_file_name( self::stringValue( $value ) );
 	}
 
 	/**
 	 * Sanitize an array of strings.
+	 *
+	 * Invalid nested values are skipped instead of being converted with a warning.
 	 *
 	 * @param mixed $value The input value.
 	 * @return list<string>
@@ -64,8 +74,33 @@ final class Sanitize {
 			return [];
 		}
 
-		return array_values(
-			array_map( [ self::class, 'text' ], $value ),
-		);
+		$strings = [];
+		foreach ( $value as $item ) {
+			if ( ! is_scalar( $item ) && ! $item instanceof \Stringable ) {
+				continue;
+			}
+			$strings[] = self::text( $item );
+		}
+
+		return $strings;
+	}
+
+	/**
+	 * Convert only values that have a meaningful string representation.
+	 */
+	private static function stringValue( mixed $value ): string {
+		if ( is_string( $value ) ) {
+			return $value;
+		}
+
+		if ( is_scalar( $value ) ) {
+			return (string) $value;
+		}
+
+		if ( $value instanceof \Stringable ) {
+			return (string) $value;
+		}
+
+		return '';
 	}
 }

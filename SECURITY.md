@@ -29,8 +29,8 @@ disclosure.
   allow-lists); all output is escaped at render time.
 - Sensitive tweaks (username editing, forced logout) are admin-only and
   enforced server-side, not hidden in the UI.
-- The plugin stores no credentials and makes no outbound requests. No
-  telemetry, no remote calls - data never leaves your site.
+- The plugin stores no credentials and collects no telemetry. The Test Email
+  action uses the configured mail transport and may make outbound SMTP requests.
 - `uninstall.php` removes every option the plugin creates.
 
 Thank you for helping keep the WordPress community safe.

@@ -1,36 +1,21 @@
 # Accessibility statement
 
-Last reviewed: 2026-10-08.
+Last reviewed: 2026-12-22.
 
-MUDRAVA Admin Tweaks is an administrator-only plugin: its UI lives entirely in
-the WordPress dashboard and is reachable only by users with the
-`manage_options` capability. End-visitor front-end output is not modified in
-ways that change semantics; tweaks that touch front-end markup (for example
-media or embed handling) preserve the original document structure.
+MUDRAVA Admin Tweaks provides an administrator-only settings UI. The current implementation includes the following accessibility behaviors.
 
-## What we implement
+## Implemented behaviors
 
-- Every toggle, checkbox and text field is a native control wrapped in a real
-  `<label for>` / `<input id>` pair, so each has a programmatic label and a
-  larger click target.
-- The settings screen uses a tabbed interface with `role="tablist"`,
-  `role="tab"`, `aria-selected` and `aria-label` attributes; the active panel
-  is exposed via `role="tabpanel"`.
-- Decorative inline SVG icons are marked `aria-hidden="true"` and never carry
-  focus.
-- All admin strings are translatable through the standard text domain, so the
-  interface can be fully localized.
-- The plugin inherits the WordPress admin's own accessibility baseline: core
-  focus styles, keyboard navigation and screen-reader announcements.
+1. Native inputs, checkboxes, selects and textareas have explicit label associations.
+2. Help text is connected to form controls with `aria-describedby`.
+3. The settings tablist has an accessible name, `aria-controls`, `aria-selected` and roving `tabindex`.
+4. Arrow keys, Home and End move between tabs. Panels have `role="tabpanel"` and `aria-labelledby`.
+5. Confirmation dialogs have an accessible name, focus containment, Escape handling and focus restoration.
+6. Decorative inline SVG icons are hidden from assistive technology.
+7. Data table search has an accessible label. Sortable headers support Enter and Space and expose `aria-sort`.
 
-## Known limitations
+## Verification
 
-- Tabs are plain links: keyboard users move between them with Tab rather than
-  arrow keys. If you rely on arrow-key tab navigation and this blocks you,
-  please report it and we will add the pattern.
+The Docker stand was checked with Playwright accessibility snapshots and keyboard interaction. These checks cover the settings tabs, native controls and the force logout confirmation dialog.
 
-## Feedback
-
-Accessibility defects are treated as bugs. Report them through the WordPress.org
-support forum for this plugin or at [support@mudrava.com](mailto:support@mudrava.com)
-with the screen, browser and assistive technology you used.
+Automated accessibility tree checks do not replace testing with specific screen readers and browser combinations. Report any remaining issue through the WordPress.org support forum or at [support@mudrava.com](mailto:support@mudrava.com), including the screen, browser and assistive technology used.

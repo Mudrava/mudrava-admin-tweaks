@@ -4,7 +4,7 @@ Tags: admin, branding, columns, security, tweaks
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,7 +89,7 @@ Developed and maintained by [MUDRAVA](https://mudrava.com/en/) - professional-gr
 
 = Can I enable just one or two tweaks? =
 
-Yes. Every tweak has its own independent toggle. Disabled tweaks add zero overhead - no hooks registered, no queries made.
+Yes. Every tweak has its own independent toggle. Disabled tweaks do not register tweak-specific hooks. The base admin page, assets and AJAX handlers remain available.
 
 = Will hiding the WP logo break anything? =
 
@@ -129,8 +129,17 @@ This plugin does not collect personal data for telemetry or marketing.
 
 This plugin does not send data to MUDRAVA servers.
 
+The Test Email action uses the site's configured mail transport and may make outbound SMTP requests.
+
 If the plugin performs external requests as part of its core feature set, those requests are initiated by site administrators through plugin actions and are described in this readme.
 == Changelog ==
+
+= 1.1.6 =
+* Fixed: email confirmation timing, username updates, session batching, trash cleanup and footer compatibility.
+* Fixed: AJAX validation, persistence errors, REST route matching and branding fallbacks.
+* Changed: split the module into domain traits while preserving public APIs and option keys.
+* Improved: accessibility, responsive UI, shared JavaScript and random upload filenames.
+* Added: isolated integration, HTTP AJAX and expanded Docker smoke suites, plus multisite and WordPress 6.6/PHP 8.2 verification.
 
 = 1.1.5 =
 * Tested: verified full compatibility with WordPress 7.2 - activation, all admin screens (dashboard, lists, editor, plugin pages, AJAX endpoints) and frontend output, smoke-tested on a dedicated Docker integration stand under PHP 8.3 and PHP 8.5. No functional changes.

@@ -15,6 +15,45 @@
 	/** @type {{ ajaxUrl: string, nonce: string, i18n: Object }} */
 	const config = window.mudravaAdminTweaksAdmin || window.mdkitAdmin || {};
 
+	function escapeHtml( value ) {
+		return String( value ?? '' ).replace( /[&<>"']/g, character => ( {
+			'&': '&amp;',
+			'<': '&lt;',
+			'>': '&gt;',
+			'"': '&quot;',
+			"'": '&#039;',
+		} )[ character ] );
+	}
+
+	function safeUrl( value ) {
+		try {
+			const url = new URL( value, window.location.href );
+			return [ 'http:', 'https:' ].includes( url.protocol ) ? url.href : '#';
+		} catch ( error ) {
+			return '#';
+		}
+	}
+
+	function fetchJson( url, options ) {
+		if ( ! url ) return Promise.reject( new Error( 'AJAX URL is missing.' ) );
+		return fetch( url, options ).then( response => {
+			const contentType = response.headers.get( 'content-type' ) || '';
+			if ( ! contentType.includes( 'application/json' ) ) throw new Error( 'Invalid AJAX response.' );
+			return response.json();
+		} );
+	}
+
+	function setTableMessage( tbody, columnCount, message, className ) {
+		if ( ! tbody ) return;
+		const row = document.createElement( 'tr' );
+		const cell = document.createElement( 'td' );
+		cell.colSpan = Math.max( 1, columnCount );
+		cell.className = className || 'mdkit-data-table__empty';
+		cell.textContent = String( message ?? '' );
+		row.appendChild( cell );
+		tbody.replaceChildren( row );
+	}
+
 	/* ==============================================================
 	   Module Toggle (enable/disable via AJAX - in-place)
 	   ============================================================== */
@@ -44,12 +83,11 @@
 			formData.append( 'module_id', moduleId );
 			formData.append( 'enable', enable ? '1' : '0' );
 
-			fetch( config.ajaxUrl, {
+			fetchJson( config.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				body: formData,
 			} )
-				.then( ( res ) => res.json() )
 				.then( ( data ) => {
 					input.disabled = false;
 
@@ -116,11 +154,11 @@
 				footer.className = 'mdkit-module-card__footer';
 				card.appendChild( footer );
 			}
-			footer.innerHTML = '<a class="mdkit-btn mdkit-btn--link" href="' + settingsUrl + '">'
+			footer.innerHTML = '<a class="mdkit-btn mdkit-btn--link" href="' + escapeHtml( safeUrl( settingsUrl ) ) + '">'
 				+ '<span class="mdkit-btn__icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>'
-				+ '<span class="mdkit-btn__label">' + ( config.i18n?.settings || 'Settings' ) + '</span></a>'
-				+ '<button type="button" class="mdkit-standalone-toggle" data-module-id="' + moduleId + '"'
-				+ ' title="' + ( config.i18n?.addToMenu || 'Add to admin menu' ) + '">'
+				+ '<span class="mdkit-btn__label">' + escapeHtml( config.i18n?.settings || 'Settings' ) + '</span></a>'
+				+ '<button type="button" class="mdkit-standalone-toggle" data-module-id="' + escapeHtml( moduleId ) + '"'
+				+ ' title="' + escapeHtml( config.i18n?.addToMenu || 'Add to admin menu' ) + '">'
 				+ '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mdkit-icon"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>'
 				+ '</button>';
 			footer.hidden = false;
@@ -176,7 +214,7 @@
 					link.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mdkit-icon"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 					actionsWrap.appendChild( link );
 				}
-				link.href = settingsUrl;
+				link.href = safeUrl( settingsUrl );
 				link.hidden = false;
 
 				if ( ! pinBtn ) {
@@ -530,12 +568,11 @@
 
 			btn.classList.add( 'mdkit-module-card__fav--loading' );
 
-			fetch( config.ajaxUrl, {
+			fetchJson( config.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				body: formData,
 			} )
-				.then( ( res ) => res.json() )
 				.then( ( data ) => {
 					btn.classList.remove( 'mdkit-module-card__fav--loading' );
 
@@ -564,10 +601,13 @@
 							const searchInput = document.getElementById( 'mdkit-hub-search' );
 							applyHubSearch( searchInput ? searchInput.value.trim() : '' );
 						}
+					} else {
+						window.alert( data.data?.message || config.i18n?.error || 'Error' );
 					}
 				} )
 				.catch( () => {
 					btn.classList.remove( 'mdkit-module-card__fav--loading' );
+					window.alert( config.i18n?.error || 'Error' );
 				} );
 		} );
 	}
@@ -594,12 +634,11 @@
 			formData.append( 'nonce', config.nonce );
 			formData.append( 'module_id', moduleId );
 
-			fetch( config.ajaxUrl, {
+			fetchJson( config.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				body: formData,
 			} )
-				.then( ( res ) => res.json() )
 				.then( ( data ) => {
 					btn.classList.remove( 'mdkit-standalone-toggle--loading' );
 
@@ -616,10 +655,13 @@
 
 						// Reload page so the WP admin menu reflects the change.
 						window.location.reload();
+					} else {
+						window.alert( data.data?.message || config.i18n?.error || 'Error' );
 					}
 				} )
 				.catch( () => {
 					btn.classList.remove( 'mdkit-standalone-toggle--loading' );
+					window.alert( config.i18n?.error || 'Error' );
 				} );
 		} );
 	}
@@ -632,8 +674,13 @@
 		const btns = document.querySelectorAll( '.mdkit-view-btn' );
 		if ( ! btns.length ) return;
 
-		// Restore from localStorage.
-		const saved = localStorage.getItem( 'mdkitHubView' );
+		// Restore from localStorage when storage is available.
+		let saved = null;
+		try {
+			saved = localStorage.getItem( 'mdkitHubView' );
+		} catch ( error ) {
+			saved = null;
+		}
 		if ( saved === 'table' || saved === 'grid' ) {
 			switchView( saved );
 		}
@@ -643,7 +690,11 @@
 				const view = btn.dataset.view;
 				if ( ! view ) return;
 				switchView( view );
-				localStorage.setItem( 'mdkitHubView', view );
+				try {
+					localStorage.setItem( 'mdkitHubView', view );
+				} catch ( error ) {
+					// The view still works when storage is blocked.
+				}
 			} );
 		} );
 
@@ -713,9 +764,10 @@
 			if ( remaining.length === 0 ) {
 				const empt = document.createElement( 'tr' );
 				empt.className = 'mdkit-hub-table__empty-row';
-				empt.innerHTML = '<td colspan="6">'
-					+ ( config.i18n?.noFavorites || 'No favorite modules yet. Click the star to add.' )
-					+ '</td>';
+				const cell = document.createElement( 'td' );
+				cell.colSpan = 6;
+				cell.textContent = config.i18n?.noFavorites || 'No favorite modules yet. Click the star to add.';
+				empt.appendChild( cell );
 				favSection.appendChild( empt );
 			}
 		}
@@ -768,29 +820,50 @@
 	   ============================================================== */
 
 	function initTabs() {
-		document.querySelectorAll( '.mdkit-tabs__item' ).forEach( ( tab ) => {
-			tab.addEventListener( 'click', function ( e ) {
-				const target = this.dataset.tab;
+		document.querySelectorAll( '.mdkit-tabs' ).forEach( tablist => {
+			const tabs = Array.from( tablist.querySelectorAll( '.mdkit-tabs__item' ) );
+			const wrap = tablist.closest( '.mdkit-wrap' );
+			const container = wrap ? wrap.querySelector( '.mdkit-tab-panels' ) : document.querySelector( '.mdkit-tab-panels' );
+
+			function activate( tab, focusTab ) {
+				const target = tab.dataset.tab;
 				if ( ! target ) return;
 
-				e.preventDefault();
-
-				// Update active state.
-				this.closest( '.mdkit-tabs' ).querySelectorAll( '.mdkit-tabs__item' ).forEach( ( t ) => {
-					t.classList.remove( 'mdkit-tabs__item--active' );
-					t.setAttribute( 'aria-selected', 'false' );
+				tabs.forEach( item => {
+					const active = item === tab;
+					item.classList.toggle( 'mdkit-tabs__item--active', active );
+					item.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+					item.tabIndex = active ? 0 : -1;
 				} );
 
-				this.classList.add( 'mdkit-tabs__item--active' );
-				this.setAttribute( 'aria-selected', 'true' );
-
-				// Show/hide panels.
-				const container = document.querySelector( '.mdkit-tab-panels' );
 				if ( container ) {
-					container.querySelectorAll( '.mdkit-tab-panel' ).forEach( ( panel ) => {
-						panel.hidden = panel.id !== 'mdkit-panel-' + target;
+					container.querySelectorAll( '.mdkit-tab-panel' ).forEach( panel => {
+						const panelId = tab.getAttribute( 'aria-controls' ) || 'mdkit-panel-' + target;
+						panel.hidden = panel.id !== panelId;
 					} );
 				}
+
+				if ( focusTab ) tab.focus();
+			}
+
+			tabs.forEach( ( tab, index ) => {
+				tab.addEventListener( 'click', event => {
+					event.preventDefault();
+					activate( tab, false );
+				} );
+
+				tab.addEventListener( 'keydown', event => {
+					let nextIndex = null;
+					if ( event.key === 'ArrowRight' || event.key === 'ArrowDown' ) nextIndex = ( index + 1 ) % tabs.length;
+					if ( event.key === 'ArrowLeft' || event.key === 'ArrowUp' ) nextIndex = ( index - 1 + tabs.length ) % tabs.length;
+					if ( event.key === 'Home' ) nextIndex = 0;
+					if ( event.key === 'End' ) nextIndex = tabs.length - 1;
+					if ( nextIndex === null || ! tabs[ nextIndex ] ) return;
+
+					event.preventDefault();
+					tabs[ nextIndex ].focus();
+					tabs[ nextIndex ].click();
+				} );
 			} );
 		} );
 	}
@@ -800,73 +873,113 @@
 	   ============================================================== */
 
 	function initConfirmDialogs() {
-		// Open dialog: any element with data-mdkit-confirm="<dialog-id>".
-		document.addEventListener( 'click', function ( e ) {
-			const trigger = e.target.closest( '[data-mdkit-confirm]' );
-			if ( ! trigger ) return;
+		let activeDialog = null;
+		const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-			e.preventDefault();
+		function focusableElements( dialog ) {
+			return Array.from( dialog.querySelectorAll( focusableSelector ) ).filter( element => element.getClientRects().length > 0 );
+		}
 
-			const dialogId = trigger.dataset.mdkitConfirm;
-			const dialog   = document.getElementById( 'mdkit-dialog-' + dialogId );
+		function closeDialog( dialog, restoreFocus ) {
 			if ( ! dialog ) return;
-
-			// Store the trigger so we can use its href/form after confirm.
-			dialog._trigger = trigger;
-			dialog.hidden = false;
-		} );
-
-		// Cancel button.
-		document.addEventListener( 'click', function ( e ) {
-			const cancel = e.target.closest( '.mdkit-dialog__cancel' );
-			if ( ! cancel ) return;
-
-			const dialog = cancel.closest( '.mdkit-dialog' );
-			if ( dialog ) dialog.hidden = true;
-		} );
-
-		// Overlay click = cancel.
-		document.addEventListener( 'click', function ( e ) {
-			if ( e.target.classList.contains( 'mdkit-dialog__overlay' ) ) {
-				const dialog = e.target.closest( '.mdkit-dialog' );
-				if ( dialog ) dialog.hidden = true;
-			}
-		} );
-
-		// Confirm button.
-		document.addEventListener( 'click', function ( e ) {
-			const confirm = e.target.closest( '.mdkit-dialog__confirm' );
-			if ( ! confirm ) return;
-
-			const dialog  = confirm.closest( '.mdkit-dialog' );
-			if ( ! dialog ) return;
-
-			const trigger = dialog._trigger;
 			dialog.hidden = true;
+			if ( activeDialog === dialog ) activeDialog = null;
+			const previous = dialog._previousFocus;
+			dialog._previousFocus = null;
+			if ( restoreFocus && previous && previous.isConnected ) previous.focus();
+		}
 
+		function openDialog( trigger ) {
+			const dialog = document.getElementById( 'mdkit-dialog-' + trigger.dataset.mdkitConfirm );
+			if ( ! dialog ) return;
+			if ( activeDialog ) closeDialog( activeDialog, false );
+
+			activeDialog = dialog;
+			dialog._trigger = trigger;
+			dialog._previousFocus = document.activeElement;
+			dialog.hidden = false;
+
+			const focusable = focusableElements( dialog );
+			const target = focusable[ 0 ] || dialog.querySelector( '.mdkit-dialog__panel' ) || dialog;
+			target.focus();
+		}
+
+		document.addEventListener( 'click', function ( event ) {
+			const trigger = event.target.closest( '[data-mdkit-confirm]' );
 			if ( trigger ) {
-				// If the trigger is a link, navigate to its href.
-				if ( trigger.tagName === 'A' && trigger.href ) {
-					window.location.href = trigger.href;
+				event.preventDefault();
+				openDialog( trigger );
+				return;
+			}
+
+			const cancel = event.target.closest( '.mdkit-dialog__cancel' );
+			if ( cancel ) {
+				closeDialog( cancel.closest( '.mdkit-dialog' ), true );
+				return;
+			}
+
+			if ( event.target.classList.contains( 'mdkit-dialog__overlay' ) ) {
+				closeDialog( event.target.closest( '.mdkit-dialog' ), true );
+				return;
+			}
+
+			const confirm = event.target.closest( '.mdkit-dialog__confirm' );
+			if ( ! confirm ) return;
+			const dialog = confirm.closest( '.mdkit-dialog' );
+			const confirmedTrigger = dialog ? dialog._trigger : null;
+			closeDialog( dialog, false );
+			if ( ! confirmedTrigger ) return;
+
+			if ( confirmedTrigger.tagName === 'A' && confirmedTrigger.href ) {
+				window.location.href = safeUrl( confirmedTrigger.href );
+				return;
+			}
+
+			if ( confirmedTrigger.form ) {
+				if ( typeof confirmedTrigger.form.requestSubmit === 'function' ) {
+					if ( confirmedTrigger.type === 'submit' ) confirmedTrigger.form.requestSubmit( confirmedTrigger );
+					else confirmedTrigger.form.requestSubmit();
+				} else {
+					confirmedTrigger.dispatchEvent( new CustomEvent( 'mdkit:confirmed', { bubbles: true } ) );
 				}
-				// If the trigger is inside a form, submit the form.
-				else if ( trigger.form ) {
-					trigger.form.submit();
-				}
-				// If trigger has data-mdkit-confirm-action, dispatch custom event.
-				else {
-					trigger.dispatchEvent( new CustomEvent( 'mdkit:confirmed', { bubbles: true } ) );
-				}
+				return;
+			}
+
+			confirmedTrigger.dispatchEvent( new CustomEvent( 'mdkit:confirmed', { bubbles: true } ) );
+		} );
+
+		document.addEventListener( 'keydown', function ( event ) {
+			if ( ! activeDialog ) return;
+			if ( event.key === 'Escape' ) {
+				event.preventDefault();
+				closeDialog( activeDialog, true );
+				return;
+			}
+			if ( event.key !== 'Tab' ) return;
+
+			const focusable = focusableElements( activeDialog );
+			if ( ! focusable.length ) {
+				event.preventDefault();
+				const panel = activeDialog.querySelector( '.mdkit-dialog__panel' );
+				if ( panel ) panel.focus();
+				return;
+			}
+
+			const first = focusable[ 0 ];
+			const last = focusable[ focusable.length - 1 ];
+			if ( event.shiftKey && document.activeElement === first ) {
+				event.preventDefault();
+				last.focus();
+			} else if ( ! event.shiftKey && document.activeElement === last ) {
+				event.preventDefault();
+				first.focus();
 			}
 		} );
 
-		// Escape key to close.
-		document.addEventListener( 'keydown', function ( e ) {
-			if ( e.key === 'Escape' ) {
-				document.querySelectorAll( '.mdkit-dialog:not([hidden])' ).forEach( ( d ) => {
-					d.hidden = true;
-				} );
-			}
+		document.addEventListener( 'focusin', function ( event ) {
+			if ( ! activeDialog || activeDialog.contains( event.target ) ) return;
+			const focusable = focusableElements( activeDialog );
+			if ( focusable[ 0 ] ) focusable[ 0 ].focus();
 		} );
 	}
 
@@ -902,23 +1015,63 @@
 	function initCopyButtons() {
 		document.addEventListener( 'click', function ( e ) {
 			const btn = e.target.closest( '.mdkit-copy-btn' );
-			if ( ! btn ) return;
+			if ( ! btn || btn.disabled ) return;
 
 			const text = btn.dataset.mdkitCopy || '';
 			if ( ! text ) return;
 
-			navigator.clipboard.writeText( text ).then( () => {
-				const originalHTML = btn.innerHTML;
+			const originalHTML = btn.innerHTML;
+			const originalTitle = btn.title;
+			btn.disabled = true;
+
+			const restore = () => {
+				btn.disabled = false;
+				btn.innerHTML = originalHTML;
+				btn.title = originalTitle;
+				btn.style.color = '';
+				btn.style.borderColor = '';
+			};
+
+			const success = () => {
 				btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 				btn.style.color = 'var(--mdkit-color-success)';
 				btn.style.borderColor = 'var(--mdkit-color-success)';
+				setTimeout( restore, 1500 );
+			};
 
-				setTimeout( () => {
-					btn.innerHTML = originalHTML;
-					btn.style.color = '';
-					btn.style.borderColor = '';
-				}, 1500 );
-			} );
+			const failure = () => {
+				btn.title = config.i18n?.copyError || 'Copy failed';
+				setTimeout( restore, 1500 );
+			};
+
+			const fallback = () => {
+				const area = document.createElement( 'textarea' );
+				area.value = text;
+				area.setAttribute( 'readonly', '' );
+				area.style.position = 'fixed';
+				area.style.opacity = '0';
+				document.body.appendChild( area );
+				area.select();
+				let copied = false;
+				try {
+					copied = document.execCommand( 'copy' );
+				} catch ( error ) {
+					copied = false;
+				}
+				area.remove();
+				if ( copied ) success();
+				else failure();
+			};
+
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				try {
+					navigator.clipboard.writeText( text ).then( success ).catch( fallback );
+				} catch ( error ) {
+					fallback();
+				}
+			} else {
+				fallback();
+			}
 		} );
 	}
 
@@ -931,7 +1084,7 @@
 			const tableId  = container.dataset.mdkitTable;
 			const action   = container.dataset.action;
 			const nonce    = container.dataset.nonce;
-			const perPage  = parseInt( container.dataset.perPage, 10 ) || 20;
+			const perPage  = Math.max( 1, parseInt( container.dataset.perPage, 10 ) || 20 );
 			const tbody    = container.querySelector( '.mdkit-data-table__body' );
 			const infoEl   = container.querySelector( '.mdkit-data-table__info' );
 			const pagesEl  = container.querySelector( '.mdkit-data-table__pages' );
@@ -943,6 +1096,7 @@
 			let searchQuery  = '';
 			let filters      = {};
 			let debounceTimer = null;
+			let requestSequence = 0;
 
 			// Collect initial filter values.
 			container.querySelectorAll( '.mdkit-data-table__filter' ).forEach( ( sel ) => {
@@ -951,6 +1105,8 @@
 
 			/** Fetch data from server */
 			function loadData() {
+				if ( ! tbody || ! config.ajaxUrl ) return;
+				const sequence = ++requestSequence;
 				const formData = new FormData();
 				formData.append( 'action', action );
 				formData.append( 'nonce', nonce );
@@ -968,27 +1124,34 @@
 				const colCount = container.querySelectorAll( '.mdkit-data-table__th' ).length;
 				tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="mdkit-data-table__loading"><div class="mdkit-preloader"><div class="mdkit-preloader__spinner"></div></div></td></tr>';
 
-				fetch( config.ajaxUrl, {
+				fetchJson( config.ajaxUrl, {
 					method: 'POST',
 					credentials: 'same-origin',
 					body: formData,
 				} )
-					.then( ( r ) => r.json() )
 					.then( ( res ) => {
+						if ( sequence !== requestSequence ) return;
 						if ( ! res.success ) {
-							tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="mdkit-data-table__empty">' + ( res.data?.message || 'Error' ) + '</td></tr>';
+							setTableMessage( tbody, colCount, res.data?.message || 'Error' );
 							return;
 						}
 
-						const data  = res.data;
-						const total = data.total || 0;
+						const data = res.data || {};
+						const total = Math.max( 0, parseInt( data.total, 10 ) || 0 );
 						const pages = Math.ceil( total / perPage );
 
+						if ( pages > 0 && currentPage > pages ) {
+							currentPage = pages;
+							loadData();
+							return;
+						}
+
 						// Render rows.
-						if ( data.rows && data.rows.length > 0 ) {
+						if ( typeof data.rows === 'string' && data.rows !== '' ) {
+							// The endpoint must return escaped, server-rendered rows. Never pass untrusted input here.
 							tbody.innerHTML = data.rows;
 						} else {
-							tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="mdkit-data-table__empty">' + ( config.i18n?.noResults || 'No results found.' ) + '</td></tr>';
+							setTableMessage( tbody, colCount, config.i18n?.noResults || 'No results found.' );
 						}
 
 						// Render info.
@@ -1002,7 +1165,7 @@
 						renderPagination( pages );
 					} )
 					.catch( () => {
-						tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="mdkit-data-table__empty">Network error</td></tr>';
+						if ( sequence === requestSequence ) setTableMessage( tbody, colCount, 'Network error' );
 					} );
 			}
 
@@ -1061,24 +1224,34 @@
 			}
 
 			// Sort headers.
-			container.querySelectorAll( '.mdkit-data-table__th--sortable' ).forEach( ( th ) => {
-				th.addEventListener( 'click', () => {
-					const key = th.dataset.sortKey;
-					if ( currentSort === key ) {
-						currentOrder = currentOrder === 'asc' ? 'desc' : 'asc';
-					} else {
-						currentSort  = key;
-						currentOrder = 'asc';
+			const sortHeaders = container.querySelectorAll( '.mdkit-data-table__th--sortable' );
+			const sortByHeader = th => {
+				const key = th.dataset.sortKey;
+				if ( currentSort === key ) {
+					currentOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+				} else {
+					currentSort = key;
+					currentOrder = 'asc';
+				}
+
+				sortHeaders.forEach( header => {
+					header.classList.remove( 'mdkit-data-table__th--sorted', 'mdkit-data-table__th--asc', 'mdkit-data-table__th--desc' );
+					header.setAttribute( 'aria-sort', 'none' );
+				} );
+				th.classList.add( 'mdkit-data-table__th--sorted', 'mdkit-data-table__th--' + currentOrder );
+				th.setAttribute( 'aria-sort', currentOrder === 'asc' ? 'ascending' : 'descending' );
+
+				currentPage = 1;
+				loadData();
+			};
+
+			sortHeaders.forEach( th => {
+				th.addEventListener( 'click', () => sortByHeader( th ) );
+				th.addEventListener( 'keydown', event => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						sortByHeader( th );
 					}
-
-					// Update header classes.
-					container.querySelectorAll( '.mdkit-data-table__th--sortable' ).forEach( ( h ) => {
-						h.classList.remove( 'mdkit-data-table__th--sorted', 'mdkit-data-table__th--asc', 'mdkit-data-table__th--desc' );
-					} );
-					th.classList.add( 'mdkit-data-table__th--sorted', 'mdkit-data-table__th--' + currentOrder );
-
-					currentPage = 1;
-					loadData();
 				} );
 			} );
 
